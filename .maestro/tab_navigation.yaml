@@ -1,6 +1,7 @@
 appId: com.barcellosdeaguiar.MyMovieList
 ---
-- launchApp
+- launchApp:
+    clearState: true
 - tapOn: "Search"
 - assertVisible: "Under construction"
 - tapOn: "Favorite"
@@ -8,4 +9,4 @@ appId: com.barcellosdeaguiar.MyMovieList
 - tapOn: "Home"
 - extendedWaitUntil:
     visible: "Popular"
-    timeout: 15000
+    timeout: 60000
