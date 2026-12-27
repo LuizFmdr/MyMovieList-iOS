@@ -48,7 +48,7 @@ jobs:
     permissions:
       checks: write
       contents: read
-    uses: LuizFmdr/mobile-test-automator/.github/workflows/mobile-e2e.yml@b44ea7968771c9d051ea16d0cc77da4425800263
+    uses: barcellosdeaguiar00-gif/mobile-test-automator/.github/workflows/mobile-e2e.yml@0672cca4669b7ccf346b228004c5f8b3bc432cb1
     with:
       flow-path: .maestro
       simulation-path: e2e/mocks/hoverfly-simulation.json
