@@ -1,0 +1,58 @@
+name: Mobile E2E
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Setup Secrets.xcconfig
+        run: cp Secrets.xcconfig.sample Secrets.xcconfig
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # Hoverfly answers every TMDB call (e2e/mocks/hoverfly-simulation.json), so the
+      # key only has to be non-empty. With this key the real API answers 401, which
+      # makes the flows fail if the mocks are ever bypassed.
+      - name: Build the Simulator app
+        run: |
+          xcodebuild build -scheme MyMovieList \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            TMDB_API_KEY=mocked-by-hoverfly
+          mkdir ios-artifact
+          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/MyMovieList.app" ios-artifact/
+
+      - name: Upload the Simulator app
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-app
+          path: ios-artifact
+          if-no-files-found: error
+
+  e2e:
+    needs: build_ios
+    permissions:
+      checks: write
+      contents: read
+    uses: LuizFmdr/mobile-test-automator/.github/workflows/mobile-e2e.yml@b44ea7968771c9d051ea16d0cc77da4425800263
+    with:
+      flow-path: .maestro
+      simulation-path: e2e/mocks/hoverfly-simulation.json
+      ios-app-artifact: ios-simulator-app
+      ios-app-path: MyMovieList.app
+      run-android: false
+      trust-hoverfly-ca: true
